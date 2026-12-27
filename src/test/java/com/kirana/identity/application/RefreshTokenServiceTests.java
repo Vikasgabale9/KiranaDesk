@@ -22,8 +22,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class RefreshTokenServiceTests {
-    private static final String SECRET = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
+   private static final String SECRET = "kirana-unit-test-secret-not-for-production-2026";
     @Test
     void issueAndRotateReturnsNewTokenAndRevokesOldToken() {
         RefreshTokenRepository repository = mock(RefreshTokenRepository.class);
