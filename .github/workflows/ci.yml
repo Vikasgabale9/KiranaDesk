@@ -1,0 +1,80 @@
+name: Build, test and security scan
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  backend:
+    name: Backend tests and Maven dependency scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run backend verification
+        run: mvn -B verify
+      - name: Scan Maven dependencies (CVSS >= 7 fails CI)
+        run: >
+          mvn -B
+          org.owasp:dependency-check-maven:12.1.0:check
+          -DfailBuildOnCVSS=7.0
+          -DfailOnError=true
+          -Dformats=HTML,JSON
+          -DskipTest=false
+
+  frontend:
+    name: Frontend clean install, audit and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Require committed lockfile
+        run: test -s package-lock.json
+      - name: Clean deterministic dependency installation
+        run: npm ci --no-audit --no-fund
+      - name: Audit npm dependencies (high and critical fail CI)
+        run: npm audit --audit-level=high
+      - name: Build frontend for production
+        run: npm run build
+
+  secret-scan:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan repository history for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-review:
+    name: Pull request dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject vulnerable dependency changes (high and critical)
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

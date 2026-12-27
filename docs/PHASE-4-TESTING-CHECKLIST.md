@@ -1,0 +1,30 @@
+# Phase 4 — Feature acceptance checklist
+
+- [ ] Owner can register using email, phone or both.
+- [ ] Registration creates exactly one user, one shop, one OWNER membership and an audit event.
+- [ ] Duplicate email or phone is rejected without partial records.
+- [ ] Login accepts email or phone and never returns password hashes.
+- [ ] Wrong credentials return the same generic error.
+- [ ] A single-shop account receives a token scoped to that shop.
+- [ ] A multi-shop account must explicitly select a shop.
+- [ ] Shop switching only succeeds for an active membership in an active shop.
+- [ ] Owner can recover a deactivated shop using neutral login context and then switch into it.
+- [ ] User can view and update their own display name. Login email/phone identifiers cannot be changed without a verification flow.
+- [ ] Password change requires the current password and a different new password.
+- [ ] Password change invalidates all previously issued access tokens.
+- [ ] Owner can create another shop and update the active shop.
+- [ ] Owner can add STAFF and MANAGER memberships.
+- [ ] Manager can add STAFF memberships only.
+- [ ] Existing user accounts can be linked to another shop only when supplied identifiers match the existing account.
+- [ ] Invitation tokens are returned once, stored only as SHA-256 hashes, expire after 48 hours and can be revoked.
+- [ ] Invitation acceptance is single-use and creates an account with a password chosen by the employee.
+- [ ] Owner can change MANAGER/STAFF roles; nobody can assign OWNER through employee management.
+- [ ] Owner can disable MANAGER/STAFF; manager can disable STAFF only.
+- [ ] Owner membership cannot be disabled or demoted through employee management.
+- [ ] Membership disablement and role changes take effect on the next request.
+- [ ] Shop-specific requests require the matching active shop context.
+- [ ] Owners and managers can read paginated audit history; staff cannot.
+- [ ] Audit history contains no password, token or credential values.
+- [ ] All writes and their audit events commit or roll back together.
+- [ ] Database migration and schema validation pass.
+- [ ] All automated tests pass with the database integration environment available.

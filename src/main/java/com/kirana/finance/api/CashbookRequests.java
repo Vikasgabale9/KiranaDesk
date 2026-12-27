@@ -1,0 +1,3 @@
+package com.kirana.finance.api;
+import jakarta.validation.constraints.*; import java.math.BigDecimal; import java.time.LocalDate; import java.util.UUID;
+public final class CashbookRequests {private CashbookRequests(){} public record ManualEntry(@NotNull UUID accountId,@NotNull LocalDate entryDate,@NotBlank String direction,@NotNull @DecimalMin("0.01") BigDecimal amount,@NotBlank @Size(max=300) String description,@NotBlank @Size(max=300) String reason){} public record Transfer(@NotNull UUID fromAccountId,@NotNull UUID toAccountId,@NotNull LocalDate entryDate,@NotNull @DecimalMin("0.01") BigDecimal amount,@NotBlank @Size(max=300) String description){} }
